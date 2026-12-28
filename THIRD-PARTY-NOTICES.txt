@@ -1,4 +1,4 @@
-GripTriggerOSC 使用下列第三方元件。
+GripTriggerOSC uses the following third-party components.
 
 ================================================================
 OpenVR SDK v2.15.6 (https://github.com/ValveSoftware/openvr)

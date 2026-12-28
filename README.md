@@ -1,87 +1,94 @@
 # GripTriggerOSC
 
-偵測 SteamVR 控制器的扳機與抓握「是否按下」，在狀態改變時用 OSC 傳給 VRChat 和本機的其他 OSC 程式。支援 Windows x64 與 Linux x64，不會影響遊戲收到的輸入。
+**English** | [繁體中文](README.zh-TW.md) | [日本語](README.ja.md) | [한국어](README.ko.md)
 
-## 安裝
+Detects whether the triggers and grips of SteamVR controllers are pressed, and sends every change over OSC to VRChat and other OSC programs on the same computer. Supports Windows x64 and Linux x64, and does not affect the input your game receives.
 
-不需要另外安裝 .NET 或其他東西。
+## Installation
 
-1. 開啟 SteamVR。
-2. 執行程式：
-   - Windows：執行 `GripTriggerOSC.exe`。
-   - Linux：在終端機執行 `chmod +x GripTriggerOSC && ./GripTriggerOSC`。
-3. 看到「已連上 SteamVR」後，按下扳機或抓握，視窗會顯示按下與放開。
+Download from [Releases](https://github.com/phone2345/GripTriggerOSC/releases/latest). Each file is a single executable with .NET included. Nothing else has to be installed.
 
-第一次執行會把程式複製到固定資料夾，向 SteamVR 註冊，並設定隨 SteamVR 啟動。之後原本下載的檔案可以刪除。
+| Platform | File |
+| --- | --- |
+| Windows x64 | `GripTriggerOSC-win-x64.exe` |
+| Linux x64 | `GripTriggerOSC-linux-x64` |
 
-| 平台 | 安裝資料夾 |
+1. Start SteamVR.
+2. Run the program:
+   - Windows: run `GripTriggerOSC-win-x64.exe`. The file is not digitally signed, so Windows may show a SmartScreen warning.
+   - Linux: in a terminal, run `chmod +x GripTriggerOSC-linux-x64 && ./GripTriggerOSC-linux-x64`.
+3. When you see "已連上 SteamVR" (connected to SteamVR), press a trigger or grip. The window shows each press and release.
+
+> The messages in the window are currently in Traditional Chinese only. "按下" means pressed and "放開" means released.
+
+The first run copies the program to a fixed folder, registers it with SteamVR and sets it to start with SteamVR. You can then delete the downloaded file.
+
+| Platform | Install folder |
 | --- | --- |
 | Windows | `%LOCALAPPDATA%\GripTriggerOSC` |
 | Linux | `~/.local/share/GripTriggerOSC` |
 
-之後開啟 SteamVR 時，程式會在背景執行，不顯示視窗，訊息寫在安裝資料夾的 `log.txt`。SteamVR 關閉時程式也會結束。
+From then on it starts with SteamVR and runs in the background without a window, writing its messages to `log.txt` in the install folder. It exits when SteamVR closes.
 
-- 不想自動啟動：在 SteamVR 設定的「選擇啟動時的內嵌介面應用程式」關閉 GripTriggerOSC。程式不會再把它改回來。
-- 更新版本：先關閉 SteamVR，再執行新版一次。
-- 同時只能執行一份。背景版本執行中時，再開一份會顯示提示並結束。
-- Windows 防火牆若詢問是否允許連線，是因為 mDNS 需要接收 UDP 5353。程式只處理本機的服務。
+- To stop it from starting automatically, turn off GripTriggerOSC under "Choose Startup Overlay Apps" in the SteamVR settings. The program never turns it back on.
+- To update, close SteamVR and run the new version once.
+- Only one copy can run at a time. If it is already running in the background, a second copy shows a message and exits.
+- Windows Firewall may ask for permission because mDNS has to receive UDP 5353. The program only handles services on the same computer.
 
-### 執行選項
+### Command-line options
 
-| 選項 | 作用 |
+| Option | Effect |
 | --- | --- |
-| （無） | 顯示按下與放開。按 B 開啟 SteamVR 綁定頁面，按 Q 結束 |
-| `--background` | 不顯示視窗，SteamVR 自動啟動時使用 |
-| `--simulate` | 不需 SteamVR，四個按鍵輪流按下，用來測試 OSC |
-| `--uninstall` | 從 SteamVR 移除 |
+| (none) | Shows presses and releases. Press B to open the SteamVR binding page, or Q to quit |
+| `--background` | Shows no window. Used when SteamVR starts the program |
+| `--simulate` | Presses the four buttons in turn without SteamVR, for testing OSC |
+| `--uninstall` | Removes the program from SteamVR |
 
-## 調整力道
+## Adjusting how hard you have to press
 
-門檻由 SteamVR 的綁定設定決定，程式裡沒有寫死。
+The thresholds are part of the SteamVR binding.
 
-1. 開啟綁定頁面：SteamVR 設定 → 控制器 → 管理控制器配置，選擇 GripTriggerOSC。一般執行時也可以直接按 B。
-2. 編輯目前的配置，在扳機或抓握的「按鈕」模式開啟進階設定。
-3. 調整下面兩個值並儲存：
-   - **點擊啟動臨界值**（預設 0.5）：超過就算按下。數字越大，要按得越用力。
-   - **點擊關閉臨界值**（預設 0.4）：低於就算放開。要比上一個值小，才不會在邊緣反覆跳動。
+1. Open the binding page: SteamVR Settings → Controllers → Manage Controller Bindings, then select GripTriggerOSC. In a normal run you can also press B.
+2. Edit the current binding and open the advanced settings of the trigger's or grip's "Button" mode.
+3. Adjust these two values and save:
+   - **Click Activation Threshold** (default 0.5): above this counts as pressed. A higher value means pressing harder.
+   - **Click Deactivation Threshold** (default 0.4): below this counts as released. Keep it lower than the first value so the state does not flicker at the edge.
 
-| 控制器 | 扳機 | 抓握 |
+| Controller | Trigger | Grip |
 | --- | --- | --- |
-| Index（knuckles） | 行程 | 握力（不用觸碰感應，避免正常握持就觸發） |
-| Oculus / Meta Touch | 行程 | 行程 |
-| HP Reverb G2 | 行程 | 行程 |
-| Vive、Vive Cosmos、WMR | 行程 | 只有開關，沒有門檻可調 |
+| Index (knuckles) | Travel | Squeeze force (touch is not used, so simply holding the controller does not count) |
+| Oculus / Meta Touch | Travel | Travel |
+| HP Reverb G2 | Travel | Travel |
+| Vive, Vive Cosmos, WMR | Travel | On/off only, no threshold |
 
-其他控制器沒有預設綁定，可以在同一個頁面自行設定。
+Other controllers have no default binding, but you can create one on the same page.
 
-SteamVR 裡的名稱會跟著 SteamVR 的語言顯示，支援英文、繁體中文、簡體中文、日文、韓文、德文、法文、西班牙文、葡萄牙文（巴西）與俄文，其他語言顯示英文。要新增語言，請在 `src/GripTriggerOSC/assets` 加入 `localization_<語言>.json`，並更新 `actions.json` 的 `localization_files` 與 `griptriggerosc.vrmanifest` 的 `strings`。
+Names inside SteamVR follow the SteamVR language: English, Traditional Chinese, Simplified Chinese, Japanese, Korean, German, French, Spanish, Brazilian Portuguese or Russian. To add a language, add `localization_<language>.json` to `src/GripTriggerOSC/assets`, then update `localization_files` in `actions.json` and `strings` in `griptriggerosc.vrmanifest`.
 
-## VRChat 參數
+## VRChat parameters
 
-在 VRChat 的動作選單開啟 Options → OSC → Enabled。角色需要的參數如下，類型都是 **Bool**，只加需要的即可：
+In the VRChat action menu, turn on Options → OSC → Enabled. Add only the parameters your avatar needs. All of them are of type **Bool**:
 
-| 參數名稱 | 意義 |
+| Parameter name | Meaning |
 | --- | --- |
-| `CtrlInput/LeftTriggerClick` | 左扳機按下 |
-| `CtrlInput/LeftGripClick` | 左抓握按下 |
-| `CtrlInput/RightTriggerClick` | 右扳機按下 |
-| `CtrlInput/RightGripClick` | 右抓握按下 |
+| `CtrlInput/LeftTriggerClick` | Left trigger is pressed |
+| `CtrlInput/LeftGripClick` | Left grip is pressed |
+| `CtrlInput/RightTriggerClick` | Right trigger is pressed |
+| `CtrlInput/RightGripClick` | Right grip is pressed |
 
-名稱大小寫要相同。要讓其他玩家也看到效果，參數必須在 Expression Parameters 設為同步（Synced）。
+Names are case-sensitive. For other players to see the effect, set the parameters to Synced in Expression Parameters.
 
-如果角色在加入參數之前已經用過 OSC，請在動作選單的 OSC 頁面選擇 Reset Config。
+If you used OSC with the avatar before adding the parameters, choose Reset Config on the OSC page of the action menu.
 
-程式會自動找到 VRChat 的 OSC port；找不到時送到 `127.0.0.1:9000`。換角色後會自動補送目前狀態。
+The program finds VRChat's OSC port automatically and falls back to `127.0.0.1:9000`. It sends the current state again after you change avatars.
 
-每次狀態改變時，除了上面的參數，也會同時送出 `/CtrlInput/...` 這一組位址（見下一節）。VRChat 用不到第二組。
+## Receiving in other programs
 
-## 其他程式如何訂閱
+The program looks for OSCQuery services on the same computer. To receive the buttons:
 
-程式會尋找本機的 OSCQuery 服務。要接收按鍵，請：
-
-1. 用 mDNS 公開 `_oscjson._tcp` 服務。
-2. 在 `/?HOST_INFO` 提供 `OSC_PORT`（UDP）。
-3. 在節點樹 `/` 公開需要的完整位址，`ACCESS` 設為 2 或 3（可寫入）：
+1. Advertise a `_oscjson._tcp` service over mDNS.
+2. Provide `OSC_PORT` (UDP) in `/?HOST_INFO`.
+3. Publish the full addresses you need in the node tree `/`, with `ACCESS` set to 2 or 3 (writable):
 
 ```
 /CtrlInput/LeftTriggerClick
@@ -90,36 +97,36 @@ SteamVR 裡的名稱會跟著 SteamVR 的語言顯示，支援英文、繁體中
 /CtrlInput/RightGripClick
 ```
 
-建議使用上面這一組。另一組 `/avatar/parameters/CtrlInput/...` 也可以訂閱，但 VRChat 會把同名的參數再送出來，收到時無法分辨來源是 VRChat 還是本程式。
+These addresses are recommended. You can also receive `/avatar/parameters/CtrlInput/...`, but VRChat sends the same parameters itself, so you cannot tell which program a message came from.
 
-- 兩組會同時送出，但只會收到有公開的位址；兩組都公開就兩組都收到。只公開上層的 `/avatar` 或 `/CtrlInput` 不算訂閱。
-- 值是 OSC Bool，使用 `T` / `F` 型別標籤，沒有參數資料。
-- 剛訂閱時會收到一次目前狀態，之後只在改變時收到。程式正常結束前會全部送 false。
-- 節點樹每 5 秒重新讀取一次，連續 3 次失敗視為離線。
-- 只支援同一台電腦上的程式，使用 IPv4。
+- Every change is sent to both address sets, but you receive only the addresses you publish. Publishing just the parent `/avatar` or `/CtrlInput` is not enough.
+- Values are OSC booleans: the type tag is `T` or `F`, with no argument data.
+- You receive the current state once when you first connect, then only changes. Everything is set to false when the program exits normally.
+- The node tree is read again every 5 seconds. After 3 failures in a row the service counts as offline.
+- Only programs on the same computer are supported, over IPv4.
 
-本程式也公開自己的 OSCQuery 服務，名稱是 `GripTriggerOSC-` 加 6 個字元，可以直接用 HTTP 讀取兩組輸出目前的 `VALUE`。
+The program also publishes its own OSCQuery service, named `GripTriggerOSC-` plus 6 characters, where the current `VALUE` of each output can be read over HTTP.
 
-## 移除
+## Uninstalling
 
-1. 執行移除（SteamVR 或背景版本執行中也可以）：
-   - Windows：`%LOCALAPPDATA%\GripTriggerOSC\GripTriggerOSC.exe --uninstall`
-   - Linux：`~/.local/share/GripTriggerOSC/GripTriggerOSC --uninstall`
-2. 看到「已從 SteamVR 移除」後，刪除安裝資料夾。
+1. Remove the registration. This also works while SteamVR or the background copy is running:
+   - Windows: `%LOCALAPPDATA%\GripTriggerOSC\GripTriggerOSC.exe --uninstall`
+   - Linux: `~/.local/share/GripTriggerOSC/GripTriggerOSC --uninstall`
+2. When you see "已從 SteamVR 移除" (removed from SteamVR), delete the install folder.
 
-## 自行編譯
+## Building
 
-需要 .NET 10 SDK。
+Requires the .NET 10 SDK.
 
-- Windows：`powershell -ExecutionPolicy Bypass -File build.ps1`
-- Linux：`bash build.sh`
+- Windows: `powershell -ExecutionPolicy Bypass -File build.ps1`
+- Linux: `bash build.sh`
 
-執行檔會放在 `dist/win-x64` 與 `dist/linux-x64`。
+The executables are written to `dist/win-x64` and `dist/linux-x64`. When a tag such as `v1.0.0` is pushed, GitHub Actions runs the tests, builds both platforms and creates a release.
 
-端對端測試會啟動假的 OSCQuery 接收端，搭配 `--simulate` 檢查實際封包。執行前要先關閉其他 GripTriggerOSC：
+The end-to-end test uses fake OSCQuery receivers and `--simulate` to check the actual packets. Close any other GripTriggerOSC first:
 
 ```
 dotnet run --project tests/FakeReceiver -c Release -- dist/win-x64/GripTriggerOSC.exe
 ```
 
-第三方元件的授權請見 [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt)。
+This project uses the [MIT License](LICENSE.txt). For third-party components, see [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).
