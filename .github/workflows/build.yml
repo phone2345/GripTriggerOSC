@@ -1,0 +1,78 @@
+# Tests and builds every push. Pushing a tag such as v1.0.0 also publishes a GitHub release.
+name: Build
+
+on:
+  push:
+    branches: [master]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, rid: win-x64, exe: GripTriggerOSC.exe, asset: GripTriggerOSC-win-x64.exe }
+          - { os: ubuntu-latest, rid: linux-x64, exe: GripTriggerOSC, asset: GripTriggerOSC-linux-x64 }
+    name: ${{ matrix.rid }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Unit tests
+        run: dotnet test tests/GripTriggerOSC.Tests -c Release
+
+      - name: Publish single-file executable
+        run: |
+          options=()
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            options+=("-p:Version=${GITHUB_REF_NAME#v}")
+          fi
+          dotnet publish src/GripTriggerOSC -c Release -r ${{ matrix.rid }} -o dist "${options[@]}"
+
+      # Runs the published file itself, so a broken executable can never be released.
+      - name: End-to-end test
+        run: dotnet run --project tests/FakeReceiver -c Release -- dist/${{ matrix.exe }}
+
+      - name: Rename executable
+        run: mv dist/${{ matrix.exe }} ${{ matrix.asset }}
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.asset }}
+          path: ${{ matrix.asset }}
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          path: release
+          merge-multiple: true
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sed "s|{TAG}|$GITHUB_REF_NAME|g" .github/release-notes.md > notes.md
+          gh release create "$GITHUB_REF_NAME" release/* --verify-tag --title "GripTriggerOSC $GITHUB_REF_NAME" --notes-file notes.md --generate-notes
