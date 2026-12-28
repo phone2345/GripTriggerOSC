@@ -1,0 +1,8 @@
+{
+  "language_tag": "ko_KR",
+  "/actions/main": "트리거 및 그립",
+  "/actions/main/in/LeftTriggerClick": "왼쪽 트리거 클릭",
+  "/actions/main/in/LeftGripClick": "왼쪽 그립 클릭",
+  "/actions/main/in/RightTriggerClick": "오른쪽 트리거 클릭",
+  "/actions/main/in/RightGripClick": "오른쪽 그립 클릭"
+}

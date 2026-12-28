@@ -1,0 +1,8 @@
+{
+  "language_tag": "en_US",
+  "/actions/main": "Trigger and Grip",
+  "/actions/main/in/LeftTriggerClick": "Left Trigger Click",
+  "/actions/main/in/LeftGripClick": "Left Grip Click",
+  "/actions/main/in/RightTriggerClick": "Right Trigger Click",
+  "/actions/main/in/RightGripClick": "Right Grip Click"
+}

@@ -1,0 +1,56 @@
+{
+  "source": "builtin",
+  "applications": [
+    {
+      "app_key": "oscquery.griptriggerosc",
+      "launch_type": "binary",
+      "binary_path_windows": "GripTriggerOSC.exe",
+      "binary_path_linux": "GripTriggerOSC",
+      "arguments": "--background",
+      "action_manifest_path": "actions.json",
+      "is_dashboard_overlay": true,
+      "strings": {
+        "en_us": {
+          "name": "GripTriggerOSC",
+          "description": "Sends trigger and grip clicks over OSC"
+        },
+        "zh_tw": {
+          "name": "GripTriggerOSC",
+          "description": "用 OSC 傳送扳機與抓握是否按下"
+        },
+        "zh_cn": {
+          "name": "GripTriggerOSC",
+          "description": "通过 OSC 发送扳机键与握持键是否按下"
+        },
+        "ja_jp": {
+          "name": "GripTriggerOSC",
+          "description": "トリガーとグリップのクリックを OSC で送信します"
+        },
+        "ko_kr": {
+          "name": "GripTriggerOSC",
+          "description": "트리거와 그립 클릭을 OSC로 전송합니다"
+        },
+        "de_de": {
+          "name": "GripTriggerOSC",
+          "description": "Sendet Trigger- und Griffklicks über OSC"
+        },
+        "fr_fr": {
+          "name": "GripTriggerOSC",
+          "description": "Envoie les clics de gâchette et de poignée via OSC"
+        },
+        "es_es": {
+          "name": "GripTriggerOSC",
+          "description": "Envía los clics del gatillo y la empuñadura por OSC"
+        },
+        "pt_br": {
+          "name": "GripTriggerOSC",
+          "description": "Envia os cliques do gatilho e da empunhadura por OSC"
+        },
+        "ru_ru": {
+          "name": "GripTriggerOSC",
+          "description": "Отправляет нажатия триггера и хвата через OSC"
+        }
+      }
+    }
+  ]
+}

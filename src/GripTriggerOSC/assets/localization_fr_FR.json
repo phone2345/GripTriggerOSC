@@ -1,0 +1,8 @@
+{
+  "language_tag": "fr_FR",
+  "/actions/main": "Gâchette et poignée",
+  "/actions/main/in/LeftTriggerClick": "Clic gâchette gauche",
+  "/actions/main/in/LeftGripClick": "Clic poignée gauche",
+  "/actions/main/in/RightTriggerClick": "Clic gâchette droite",
+  "/actions/main/in/RightGripClick": "Clic poignée droite"
+}

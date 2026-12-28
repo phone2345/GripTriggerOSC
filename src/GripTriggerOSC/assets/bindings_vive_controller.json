@@ -1,0 +1,54 @@
+{
+  "action_manifest_version": 0,
+  "app_key": "oscquery.griptriggerosc",
+  "bindings": {
+    "/actions/main": {
+      "sources": [
+        {
+          "path": "/user/hand/left/input/trigger",
+          "mode": "button",
+          "parameters": {
+            "click_activate_threshold": "0.5",
+            "click_deactivate_threshold": "0.4",
+            "force_input": "value"
+          },
+          "inputs": {
+            "click": { "output": "/actions/main/in/LeftTriggerClick" }
+          }
+        },
+        {
+          "path": "/user/hand/left/input/grip",
+          "mode": "button",
+          "inputs": {
+            "click": { "output": "/actions/main/in/LeftGripClick" }
+          }
+        },
+        {
+          "path": "/user/hand/right/input/trigger",
+          "mode": "button",
+          "parameters": {
+            "click_activate_threshold": "0.5",
+            "click_deactivate_threshold": "0.4",
+            "force_input": "value"
+          },
+          "inputs": {
+            "click": { "output": "/actions/main/in/RightTriggerClick" }
+          }
+        },
+        {
+          "path": "/user/hand/right/input/grip",
+          "mode": "button",
+          "inputs": {
+            "click": { "output": "/actions/main/in/RightGripClick" }
+          }
+        }
+      ]
+    }
+  },
+  "category": "steamvr_input",
+  "controller_type": "vive_controller",
+  "description": "",
+  "name": "GripTriggerOSC",
+  "options": {},
+  "simulated_actions": []
+}

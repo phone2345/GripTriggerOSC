@@ -1,0 +1,8 @@
+{
+  "language_tag": "ja_JP",
+  "/actions/main": "トリガーとグリップ",
+  "/actions/main/in/LeftTriggerClick": "左トリガーのクリック",
+  "/actions/main/in/LeftGripClick": "左グリップのクリック",
+  "/actions/main/in/RightTriggerClick": "右トリガーのクリック",
+  "/actions/main/in/RightGripClick": "右グリップのクリック"
+}

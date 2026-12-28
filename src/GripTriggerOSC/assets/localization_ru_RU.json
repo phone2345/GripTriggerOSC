@@ -1,0 +1,8 @@
+{
+  "language_tag": "ru_RU",
+  "/actions/main": "Триггер и хват",
+  "/actions/main/in/LeftTriggerClick": "Нажатие левого триггера",
+  "/actions/main/in/LeftGripClick": "Нажатие левого хвата",
+  "/actions/main/in/RightTriggerClick": "Нажатие правого триггера",
+  "/actions/main/in/RightGripClick": "Нажатие правого хвата"
+}

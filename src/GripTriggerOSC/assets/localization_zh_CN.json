@@ -1,0 +1,8 @@
+{
+  "language_tag": "zh_CN",
+  "/actions/main": "扳机与握持",
+  "/actions/main/in/LeftTriggerClick": "左扳机键按下",
+  "/actions/main/in/LeftGripClick": "左握持键按下",
+  "/actions/main/in/RightTriggerClick": "右扳机键按下",
+  "/actions/main/in/RightGripClick": "右握持键按下"
+}

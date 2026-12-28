@@ -1,0 +1,31 @@
+{
+  "default_bindings": [
+    { "controller_type": "knuckles", "binding_url": "bindings_knuckles.json" },
+    { "controller_type": "oculus_touch", "binding_url": "bindings_oculus_touch.json" },
+    { "controller_type": "hpmotioncontroller", "binding_url": "bindings_hpmotioncontroller.json" },
+    { "controller_type": "vive_controller", "binding_url": "bindings_vive_controller.json" },
+    { "controller_type": "vive_cosmos_controller", "binding_url": "bindings_vive_cosmos_controller.json" },
+    { "controller_type": "holographic_controller", "binding_url": "bindings_holographic_controller.json" }
+  ],
+  "actions": [
+    { "name": "/actions/main/in/LeftTriggerClick", "type": "boolean", "requirement": "suggested" },
+    { "name": "/actions/main/in/LeftGripClick", "type": "boolean", "requirement": "suggested" },
+    { "name": "/actions/main/in/RightTriggerClick", "type": "boolean", "requirement": "suggested" },
+    { "name": "/actions/main/in/RightGripClick", "type": "boolean", "requirement": "suggested" }
+  ],
+  "action_sets": [
+    { "name": "/actions/main", "usage": "leftright" }
+  ],
+  "localization_files": {
+    "en_US": "localization_en_US.json",
+    "zh_TW": "localization_zh_TW.json",
+    "zh_CN": "localization_zh_CN.json",
+    "ja_JP": "localization_ja_JP.json",
+    "ko_KR": "localization_ko_KR.json",
+    "de_DE": "localization_de_DE.json",
+    "fr_FR": "localization_fr_FR.json",
+    "es_ES": "localization_es_ES.json",
+    "pt_BR": "localization_pt_BR.json",
+    "ru_RU": "localization_ru_RU.json"
+  }
+}

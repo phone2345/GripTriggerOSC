@@ -1,0 +1,8 @@
+{
+  "language_tag": "es_ES",
+  "/actions/main": "Gatillo y empuñadura",
+  "/actions/main/in/LeftTriggerClick": "Clic del gatillo izquierdo",
+  "/actions/main/in/LeftGripClick": "Clic de la empuñadura izquierda",
+  "/actions/main/in/RightTriggerClick": "Clic del gatillo derecho",
+  "/actions/main/in/RightGripClick": "Clic de la empuñadura derecha"
+}
