@@ -25,7 +25,7 @@ sealed class OscService : IDisposable
         }
         catch (SocketException e)
         {
-            Log.Write($"無法使用 mDNS（{e.Message}），只會送到 VRChat 預設位置 {vrChatFallback}。");
+            Log.Write(Text.MdnsUnavailable(e.Message, vrChatFallback));
         }
         _ = _router.RunAsync(_stop.Token);
         Name = name;

@@ -39,7 +39,7 @@ static class Installer
 
         InstallExecutable();
         if (firstTime)
-            Log.Write($"已安裝到 {Folder}");
+            Log.Write(Text.Installed(Folder));
     }
 
     static void InstallExecutable()
@@ -51,7 +51,7 @@ static class Installer
 
         // A development build needs the DLLs next to it and would not run if copied on its own.
         if (File.Exists(Path.Combine(AppContext.BaseDirectory, "GripTriggerOSC.dll")))
-            throw new InvalidOperationException("這是開發用的組建，請改用 build.ps1 或 build.sh 產生的單一執行檔。");
+            throw new InvalidOperationException(Text.DevelopmentBuild);
 
         WriteIfChanged(InstalledExe, File.ReadAllBytes(source));
         if (!OperatingSystem.IsWindows())

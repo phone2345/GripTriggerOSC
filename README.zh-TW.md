@@ -1,6 +1,6 @@
 # GripTriggerOSC
 
-[English](README.md) | **繁體中文** | [日本語](README.ja.md) | [한국어](README.ko.md)
+[English](README.md) | **繁體中文** | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | [한국어](README.ko.md)
 
 偵測 SteamVR 控制器的扳機與抓握「是否按下」，在狀態改變時用 OSC 傳給 VRChat 和本機的其他 OSC 程式。支援 Windows x64 與 Linux x64，不會影響遊戲收到的輸入。
 
@@ -18,6 +18,8 @@
    - Windows：執行 `GripTriggerOSC-win-x64.exe`。檔案沒有數位簽章，Windows 可能會顯示 SmartScreen 警告。
    - Linux：在終端機執行 `chmod +x GripTriggerOSC-linux-x64 && ./GripTriggerOSC-linux-x64`。
 3. 看到「已連上 SteamVR」後，按下扳機或抓握，視窗會顯示按下與放開。
+
+程式的訊息會跟著系統語言顯示，支援英文、繁體中文、簡體中文、日文與韓文，其他語言顯示英文。
 
 第一次執行會把程式複製到固定資料夾，向 SteamVR 註冊，並設定隨 SteamVR 啟動。之後原本下載的檔案可以刪除。
 

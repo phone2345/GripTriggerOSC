@@ -1,6 +1,6 @@
 # GripTriggerOSC
 
-**English** | [繁體中文](README.zh-TW.md) | [日本語](README.ja.md) | [한국어](README.ko.md)
+**English** | [繁體中文](README.zh-TW.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | [한국어](README.ko.md)
 
 Detects whether the triggers and grips of SteamVR controllers are pressed, and sends every change over OSC to VRChat and other OSC programs on the same computer. Supports Windows x64 and Linux x64, and does not affect the input your game receives.
 
@@ -17,9 +17,9 @@ Download from [Releases](https://github.com/phone2345/GripTriggerOSC/releases/la
 2. Run the program:
    - Windows: run `GripTriggerOSC-win-x64.exe`. The file is not digitally signed, so Windows may show a SmartScreen warning.
    - Linux: in a terminal, run `chmod +x GripTriggerOSC-linux-x64 && ./GripTriggerOSC-linux-x64`.
-3. When you see "已連上 SteamVR" (connected to SteamVR), press a trigger or grip. The window shows each press and release.
+3. When you see "Connected to SteamVR", press a trigger or grip. The window shows each press and release.
 
-> The messages in the window are currently in Traditional Chinese only. "按下" means pressed and "放開" means released.
+Messages follow the system language: English, Traditional Chinese, Simplified Chinese, Japanese or Korean. Any other language shows English.
 
 The first run copies the program to a fixed folder, registers it with SteamVR and sets it to start with SteamVR. You can then delete the downloaded file.
 
@@ -112,7 +112,7 @@ The program also publishes its own OSCQuery service, named `GripTriggerOSC-` plu
 1. Remove the registration. This also works while SteamVR or the background copy is running:
    - Windows: `%LOCALAPPDATA%\GripTriggerOSC\GripTriggerOSC.exe --uninstall`
    - Linux: `~/.local/share/GripTriggerOSC/GripTriggerOSC --uninstall`
-2. When you see "已從 SteamVR 移除" (removed from SteamVR), delete the install folder.
+2. When you see "Removed from SteamVR", delete the install folder.
 
 ## Building
 

@@ -182,9 +182,9 @@ sealed class OscRouter : IDisposable
             receiver.Update(_states);
 
             if (receiver.HasSubscription && !wasSubscribed)
-                Log.Write($"已連上 {service.Name}（{osc}）");
+                Log.Write(Text.ServiceConnected(service.Name, osc));
             else if (!receiver.HasSubscription && wasSubscribed)
-                Log.Write($"{service.Name} 已取消訂閱");
+                Log.Write(Text.ServiceUnsubscribed(service.Name));
         }
     }
 
@@ -198,7 +198,7 @@ sealed class OscRouter : IDisposable
             // If the program is still there, mDNS will find it again and the state will be resent.
             _services.Remove(service.Name);
             if (service.Receiver is { HasSubscription: true })
-                Log.Write($"{service.Name} 已離線");
+                Log.Write(Text.ServiceOffline(service.Name));
             if (service.IsVrChat && !_services.Values.Any(s => s.IsVrChat && s.Receiver is not null))
                 UseFallback(true, null);
         }

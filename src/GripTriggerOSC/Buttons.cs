@@ -8,8 +8,6 @@ static class Buttons
     public static readonly string[] Names =
         ["LeftTriggerClick", "LeftGripClick", "RightTriggerClick", "RightGripClick"];
 
-    public static readonly string[] DisplayNames = ["左扳機", "左抓握", "右扳機", "右抓握"];
-
     /// <summary>
     /// Each button is sent to two address sets: the first 4 are VRChat parameters, the last 4 are for other programs.
     /// VRChat sends its parameters back out, so only the second set tells other programs that this program is the source.

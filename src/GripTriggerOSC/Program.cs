@@ -3,14 +3,6 @@ using System.Runtime.InteropServices;
 using GripTriggerOSC;
 using Valve.VR;
 
-const string Usage = """
-    用法：GripTriggerOSC [選項]
-      （無選項）      一般執行，顯示按下與放開
-      --background    不顯示視窗，訊息寫到 log.txt
-      --simulate      不需 SteamVR，四個按鍵輪流按下
-      --uninstall     從 SteamVR 移除
-    """;
-
 using var stop = new CancellationTokenSource();
 using var finished = new ManualResetEventSlim();
 
@@ -21,7 +13,7 @@ if (!background)
 
 if (args.Length > 1 || mode is not ("" or "--background" or "--simulate" or "--uninstall"))
 {
-    Console.WriteLine(Usage);
+    Console.WriteLine(Text.Usage);
     ConsoleWindow.PauseBeforeClose();
     return 2;
 }
@@ -37,7 +29,7 @@ catch (Exception e)
 {
     // There is no window in the background, so an unlogged error would be completely invisible.
     bool expected = e is InvalidOperationException or IOException or UnauthorizedAccessException;
-    Log.Write("發生錯誤：" + (expected ? e.Message : e));
+    Log.Write(Text.Error(expected ? e.Message : e));
     exitCode = 1;
 }
 finally
@@ -54,7 +46,7 @@ int Uninstall()
     using var instance = SingleInstance.StopOtherAndAcquire(TimeSpan.FromSeconds(15));
     if (instance is null)
     {
-        Log.Write("執行中的 GripTriggerOSC 沒有結束，請手動關閉後再試一次。");
+        Log.Write(Text.OtherDidNotExit);
         return 1;
     }
     return SteamVr.Uninstall();
@@ -65,8 +57,8 @@ int Run()
     using var instance = SingleInstance.TryAcquire();
     if (instance is null)
     {
-        Log.Write("GripTriggerOSC 已在執行中（可能是隨 SteamVR 啟動的背景版本）。");
-        Log.Write("要調整力道，請到 SteamVR 設定 → 控制器 → 管理控制器配置。");
+        Log.Write(Text.AlreadyRunning);
+        Log.Write(Text.HowToAdjust);
         return 1;
     }
 
@@ -89,7 +81,7 @@ void OnSignal(PosixSignalContext context)
 
 int RunSimulation()
 {
-    Log.Write("模擬模式：四個按鍵輪流按下。按 Q 結束。");
+    Log.Write(Text.Simulating);
     var clock = Stopwatch.StartNew();
     SendUntilStopped(states =>
     {
@@ -108,7 +100,7 @@ int RunWithSteamVr()
     SteamVr.UseInstalledLibrary();
     if (!SteamVr.IsInstalled())
     {
-        Log.Write("找不到 SteamVR。請先從 Steam 安裝 SteamVR，並至少開啟過一次。");
+        Log.Write(Text.SteamVrNotFound);
         return 1;
     }
 
@@ -118,7 +110,7 @@ int RunWithSteamVr()
     {
         SteamVr.Register();
         var input = new ControllerInput();
-        Log.Write(background ? "已連上 SteamVR" : "已連上 SteamVR。按 B 開啟綁定頁面，按 Q 結束。");
+        Log.Write(background ? Text.Connected : $"{Text.Connected} {Text.Keys}");
         SendUntilStopped(input.Poll, ControllerInput.OpenBindingPage);
     }
     finally
@@ -140,12 +132,12 @@ bool WaitForSteamVr()
             if (SteamVr.TryConnect(EVRApplicationType.VRApplication_Background, out var error))
                 return true;
             if (error != lastError && error != EVRInitError.Init_NoServerForBackgroundApp)
-                Log.Write($"暫時無法連上 SteamVR，持續重試：{OpenVR.GetStringForHmdError(error)}");
+                Log.Write(Text.RetryingConnection(OpenVR.GetStringForHmdError(error)));
             lastError = error;
         }
         else if (!waiting)
         {
-            Log.Write("等待 SteamVR 開啟…" + (background ? "" : "按 Q 結束。"));
+            Log.Write(background ? Text.WaitingForSteamVr : $"{Text.WaitingForSteamVr} {Text.QuitKey}");
             waiting = true;
         }
 
@@ -169,7 +161,7 @@ void SendUntilStopped(Func<bool[], bool> poll, Action? openBindingPage)
     {
         if (!poll(states))
         {
-            Log.Write("SteamVR 已關閉");
+            Log.Write(Text.SteamVrClosed);
             break;
         }
 
@@ -180,7 +172,7 @@ void SendUntilStopped(Func<bool[], bool> poll, Action? openBindingPage)
             for (int i = 0; i < Buttons.Count && !background; i++)
             {
                 if (states[i] != previous[i])
-                    Log.Write($"{Buttons.DisplayNames[i]} {(states[i] ? "按下" : "放開")}");
+                    Log.Write(Text.ButtonChanged(i, states[i]));
             }
             states.CopyTo(previous, 0);
         }

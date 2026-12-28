@@ -61,7 +61,7 @@ sealed class SingleInstance : IDisposable
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            Log.Write($"無法接收結束要求：{e.Message}");
+            Log.Write(Text.CannotReceiveStop(e.Message));
         }
     }
 

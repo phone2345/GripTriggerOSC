@@ -1,6 +1,6 @@
 # GripTriggerOSC
 
-[English](README.md) | [繁體中文](README.zh-TW.md) | **日本語** | [한국어](README.ko.md)
+[English](README.md) | [繁體中文](README.zh-TW.md) | [简体中文](README.zh-CN.md) | **日本語** | [한국어](README.ko.md)
 
 SteamVR コントローラーのトリガーとグリップが「押されているかどうか」を検出し、状態が変わったときに OSC で VRChat と同じ PC 上の他の OSC プログラムへ送信します。Windows x64 と Linux x64 に対応し、ゲームが受け取る入力には影響しません。
 
@@ -17,9 +17,9 @@ SteamVR コントローラーのトリガーとグリップが「押されてい
 2. プログラムを実行します。
    - Windows：`GripTriggerOSC-win-x64.exe` を実行します。デジタル署名がないため、SmartScreen の警告が表示されることがあります。
    - Linux：ターミナルで `chmod +x GripTriggerOSC-linux-x64 && ./GripTriggerOSC-linux-x64` を実行します。
-3. 「已連上 SteamVR」（SteamVR に接続済み）と表示されたら、トリガーやグリップを押してみてください。押した・離した状態がウィンドウに表示されます。
+3. 「SteamVR に接続しました」と表示されたら、トリガーやグリップを押してみてください。押した・離した状態がウィンドウに表示されます。
 
-> ウィンドウのメッセージは現在、繁体字中国語のみです。「按下」は押した、「放開」は離したという意味です。
+メッセージはシステムの言語に合わせて、英語、繁体字中国語、簡体字中国語、日本語、韓国語で表示されます。その他の言語では英語になります。
 
 初回実行時に、プログラムは固定フォルダーへ自身をコピーし、SteamVR に登録し、SteamVR と一緒に自動起動するよう設定します。その後、ダウンロードしたファイルは削除できます。
 
@@ -112,7 +112,7 @@ VRChat の OSC ポートは自動で検出し、見つからない場合は `127
 1. 登録を解除します（SteamVR やバックグラウンド版の動作中でも可能です）。
    - Windows：`%LOCALAPPDATA%\GripTriggerOSC\GripTriggerOSC.exe --uninstall`
    - Linux：`~/.local/share/GripTriggerOSC/GripTriggerOSC --uninstall`
-2. 「已從 SteamVR 移除」（SteamVR から削除済み）と表示されたら、インストール先のフォルダーを削除します。
+2. 「SteamVR から削除しました」と表示されたら、インストール先のフォルダーを削除します。
 
 ## ビルド
 

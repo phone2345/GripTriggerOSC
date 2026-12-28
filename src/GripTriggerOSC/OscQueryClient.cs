@@ -49,13 +49,13 @@ sealed class OscQueryClient : IDisposable
     internal static IPEndPoint ReadOscEndPoint(JsonElement hostInfo, IPEndPoint http)
     {
         if (hostInfo.ValueKind != JsonValueKind.Object)
-            throw new JsonException("HOST_INFO 不是物件");
+            throw new JsonException("HOST_INFO is not an object");
 
         // Per the specification, a missing OSC_PORT means the same port as HTTP.
         int port = http.Port;
         if (hostInfo.TryGetProperty("OSC_PORT", out var portValue) &&
             (portValue.ValueKind != JsonValueKind.Number || !portValue.TryGetInt32(out port) || port is < 1 or > 65535))
-            throw new JsonException("OSC_PORT 不正確");
+            throw new JsonException("OSC_PORT is invalid");
 
         // OSC_IP can be 0.0.0.0 or another computer; accept only addresses that belong to this one.
         var address = http.Address;

@@ -41,7 +41,7 @@ static class ConsoleWindow
     {
         if (!_ownsWindow)
             return;
-        Console.WriteLine("按任意鍵關閉…");
+        Console.WriteLine(Text.PressAnyKey);
         Console.ReadKey(intercept: true);
     }
 

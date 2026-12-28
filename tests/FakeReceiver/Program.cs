@@ -33,6 +33,7 @@ using var parentOnly = new FakeOscQueryReceiver("Fake-ParentOnly", """{"CONTENTS
 using var readOnly = new FakeOscQueryReceiver("Fake-ReadOnly", Tree(""" "LeftTriggerClick":{"ACCESS":1} """, """ "LeftTriggerClick":{"ACCESS":1} """));
 using var vrChat = new FakeOscQueryReceiver("VRChat-Client-FAKE01", """{"CONTENTS":{}}""");
 using var finder = new ServiceFinder();
+using var otherSender = new UdpClient(new IPEndPoint(IPAddress.Loopback, 0));
 
 using var app = Process.Start(new ProcessStartInfo(exe, "--simulate")
 {
@@ -88,10 +89,14 @@ try
     }
 
     Section("整體");
+    // A real VRChat would do this: send its own float parameter to a program that publishes /avatar.
+    await otherSender.SendAsync("/avatar/parameters/Voice\0\0\0\0,f\0\0\0\0\0\0"u8.ToArray(), new IPEndPoint(IPAddress.Loopback, parentOnly.OscPort));
+    int otherPort = ((IPEndPoint)otherSender.Client.LocalEndPoint!).Port;
+    Check("其他程式的封包不會算成本程式送的", await WaitForPacket(() => parentOnly.CountFrom(otherPort) == 1) && parentOnly.MalformedCount == 0);
     Check("只公開上層 /avatar 的程式沒有收到任何封包", parentOnly.Packets.Length == 0);
     Check("只公開唯讀節點的程式沒有收到任何封包", readOnly.Packets.Length == 0);
     foreach (var receiver in new[] { full, avatarOnly, partial, parentOnly, readOnly, vrChat })
-        Check($"{receiver.Name} 的封包格式全部正確（{receiver.Packets.Length} 個）", receiver.Malformed is null);
+        Check($"{receiver.Name} 的封包格式全部正確（{receiver.Packets.Length} 個）", receiver.MalformedCount == 0);
 }
 finally
 {
@@ -131,6 +136,14 @@ async Task<bool> WaitFor(Func<bool> condition, double seconds)
             throw new InvalidOperationException("GripTriggerOSC 提早結束，結束代碼 " + app.ExitCode);
         await Task.Delay(50);
     }
+    return condition();
+}
+
+/// Unlike WaitFor, this works after GripTriggerOSC has exited.
+static async Task<bool> WaitForPacket(Func<bool> condition)
+{
+    for (int i = 0; i < 40 && !condition(); i++)
+        await Task.Delay(50);
     return condition();
 }
 
@@ -176,8 +189,9 @@ async Task CheckAvatarChange()
 
 async Task CheckOffline()
 {
+    // The program announces the connection first, so a second mention means offline in any language.
     full.Online = false;
-    Check("連續失敗 3 次後視為離線", await WaitFor(() => Output().Contains("Fake-Full 已離線"), 25));
+    Check("連續失敗 3 次後視為離線", await WaitFor(() => Output().Split("Fake-Full").Length > 2, 25));
     var offline = DateTime.UtcNow;
     await Task.Delay(2500);
     Check("離線後不再傳送", full.PacketsSince(offline.AddMilliseconds(200)).Length == 0);

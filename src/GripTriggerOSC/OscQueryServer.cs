@@ -151,13 +151,13 @@ sealed class OscQueryServer : IDisposable
     JsonObject BuildTree()
     {
         var root = Container("/", "GripTriggerOSC");
-        AddLeaf(root, AvatarChange, "目前的 VRChat 角色", access: 2, type: "s", _avatarId);
+        AddLeaf(root, AvatarChange, "Current VRChat avatar", access: 2, type: "s", _avatarId);
 
         var states = _getStates();
         for (int i = 0; i < Buttons.Addresses.Length; i++)
         {
             int button = Buttons.ButtonOf(i);
-            AddLeaf(root, Buttons.Addresses[i], Buttons.DisplayNames[button] + "是否按下", access: 1, type: "T", states[button]);
+            AddLeaf(root, Buttons.Addresses[i], Buttons.Names[button] + ", true while pressed", access: 1, type: "T", states[button]);
         }
         return root;
     }

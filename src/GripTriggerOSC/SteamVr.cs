@@ -37,31 +37,31 @@ static class SteamVr
     {
         // If SteamVR is older than the SDK, connecting succeeds but the newer interfaces are missing.
         if (OpenVR.Applications is null || OpenVR.Input is null || OpenVR.Overlay is null)
-            throw new InvalidOperationException("SteamVR 版本太舊，請更新後再試一次。");
+            throw new InvalidOperationException(Text.SteamVrTooOld);
 
         var apps = OpenVR.Applications;
         if (!apps.IsApplicationInstalled(AppKey))
         {
-            Check(apps.AddApplicationManifest(Installer.ManifestFile, false), "註冊程式");
-            Log.Write("已向 SteamVR 註冊");
+            Check(apps.AddApplicationManifest(Installer.ManifestFile, false), "AddApplicationManifest");
+            Log.Write(Text.Registered);
         }
 
         if (!File.Exists(Installer.AutoLaunchMarker))
         {
-            Check(apps.SetApplicationAutoLaunch(AppKey, true), "設定自動啟動");
+            Check(apps.SetApplicationAutoLaunch(AppKey, true), "SetApplicationAutoLaunch");
             File.WriteAllText(Installer.AutoLaunchMarker, "");
-            Log.Write("已設定隨 SteamVR 啟動，可在 SteamVR 設定中關閉");
+            Log.Write(Text.AutoLaunchEnabled);
         }
 
         // On a manual start SteamVR does not know which app key this process has, so the bindings would not match.
-        Check(apps.IdentifyApplication((uint)Environment.ProcessId, AppKey), "識別程式");
+        Check(apps.IdentifyApplication((uint)Environment.ProcessId, AppKey), "IdentifyApplication");
     }
 
     public static int Uninstall()
     {
         if (!File.Exists(Installer.ManifestFile) || !File.Exists(Installer.OpenVrLibrary))
         {
-            Log.Write($"沒有找到安裝檔案（{Installer.Folder}），不需要移除。");
+            Log.Write(Text.NothingToUninstall(Installer.Folder));
             return 0;
         }
 
@@ -70,8 +70,8 @@ static class SteamVr
         {
             if (!TryConnect(EVRApplicationType.VRApplication_Utility, out var error))
             {
-                Log.Write($"無法連上 SteamVR：{OpenVR.GetStringForHmdError(error)}");
-                Log.Write("尚未移除。請先開啟 SteamVR，再執行一次 --uninstall。");
+                Log.Write(Text.CannotConnect(OpenVR.GetStringForHmdError(error)));
+                Log.Write(Text.NotUninstalledYet);
                 return 1;
             }
 
@@ -81,7 +81,7 @@ static class SteamVr
                 if (apps.IsApplicationInstalled(AppKey))
                 {
                     apps.SetApplicationAutoLaunch(AppKey, false);
-                    Check(apps.RemoveApplicationManifest(Installer.ManifestFile), "取消註冊");
+                    Check(apps.RemoveApplicationManifest(Installer.ManifestFile), "RemoveApplicationManifest");
                 }
             }
             finally
@@ -91,14 +91,14 @@ static class SteamVr
         }
 
         File.Delete(Installer.AutoLaunchMarker);
-        Log.Write("已從 SteamVR 移除。");
-        Log.Write($"可以自行刪除資料夾：{Installer.Folder}");
+        Log.Write(Text.Uninstalled);
+        Log.Write(Text.MayDeleteFolder(Installer.Folder));
         return 0;
     }
 
-    static void Check(EVRApplicationError error, string action)
+    static void Check(EVRApplicationError error, string call)
     {
         if (error != EVRApplicationError.None)
-            throw new InvalidOperationException($"SteamVR {action}失敗：{error}");
+            throw new InvalidOperationException(Text.SteamVrCallFailed(call, error));
     }
 }

@@ -13,10 +13,10 @@ sealed class ControllerInput
     static readonly uint ActionSetSize = (uint)Marshal.SizeOf<VRActiveActionSet_t>();
     static readonly uint EventSize = (uint)Marshal.SizeOf<VREvent_t>();
 
-    static readonly (ETrackedControllerRole Role, string Name, int Trigger, int Grip)[] Hands =
+    static readonly (ETrackedControllerRole Role, int Trigger, int Grip)[] Hands =
     [
-        (ETrackedControllerRole.LeftHand, "左手", 0, 1),
-        (ETrackedControllerRole.RightHand, "右手", 2, 3),
+        (ETrackedControllerRole.LeftHand, 0, 1),
+        (ETrackedControllerRole.RightHand, 2, 3),
     ];
 
     readonly ulong[] _actions = new ulong[Buttons.Count];
@@ -29,12 +29,12 @@ sealed class ControllerInput
     public ControllerInput()
     {
         var input = OpenVR.Input;
-        Check(input.SetActionManifestPath(Installer.ActionsFile), "載入 action 設定");
+        Check(input.SetActionManifestPath(Installer.ActionsFile), "SetActionManifestPath");
 
         ulong actionSet = 0;
-        Check(input.GetActionSetHandle("/actions/main", ref actionSet), "取得 action set");
+        Check(input.GetActionSetHandle("/actions/main", ref actionSet), "GetActionSetHandle");
         for (int i = 0; i < Buttons.Count; i++)
-            Check(input.GetActionHandle("/actions/main/in/" + Buttons.Names[i], ref _actions[i]), "取得 action");
+            Check(input.GetActionHandle("/actions/main/in/" + Buttons.Names[i], ref _actions[i]), "GetActionHandle");
 
         // Keep the default priority of 0 so the game's input is never overridden.
         _actionSets = [new VRActiveActionSet_t { ulActionSet = actionSet }];
@@ -63,7 +63,7 @@ sealed class ControllerInput
     public static void OpenBindingPage()
     {
         var error = OpenVR.Input.OpenBindingUI(SteamVr.AppKey, 0, 0, true);
-        Log.Write(error == EVRInputError.None ? "已開啟 SteamVR 綁定頁面" : $"無法開啟綁定頁面：{error}");
+        Log.Write(error == EVRInputError.None ? Text.BindingPageOpened : Text.CannotOpenBindingPage(error));
     }
 
     bool IsSteamVrQuitting()
@@ -103,10 +103,10 @@ sealed class ControllerInput
             return;
 
         _hintShown = true;
-        Log.Write("控制器已連線，但讀不到按鍵，可能是目前的控制器沒有綁定：");
+        Log.Write(Text.NoInput);
         foreach (var line in missing)
             Log.Write("  " + line);
-        Log.Write("請到 SteamVR 設定 → 控制器 → 管理控制器配置，選擇 GripTriggerOSC 檢查綁定。一般執行時也可以按 B 開啟。");
+        Log.Write(Text.HowToCheckBinding);
     }
 
     List<string> FindHandsWithoutInput()
@@ -120,24 +120,24 @@ sealed class ControllerInput
             if (device == OpenVR.k_unTrackedDeviceIndexInvalid || !OpenVR.System.IsTrackedDeviceConnected(device))
                 continue;
 
-            var buttons = new[] { hand.Trigger, hand.Grip }.Where(i => !_active[i]).Select(i => Buttons.DisplayNames[i]);
-            result.Add($"{hand.Name}控制器類型：{GetControllerType(device)}（讀不到：{string.Join("、", buttons)}）");
+            var buttons = new[] { hand.Trigger, hand.Grip }.Where(i => !_active[i]);
+            result.Add(Text.NoInputDetails(hand.Role == ETrackedControllerRole.LeftHand, GetControllerType(device), buttons));
         }
         return result;
     }
 
-    static string GetControllerType(uint device)
+    static string? GetControllerType(uint device)
     {
         var text = new StringBuilder((int)OpenVR.k_unMaxPropertyStringSize);
         var error = ETrackedPropertyError.TrackedProp_Success;
         OpenVR.System.GetStringTrackedDeviceProperty(device, ETrackedDeviceProperty.Prop_ControllerType_String,
             text, (uint)text.Capacity, ref error);
-        return error == ETrackedPropertyError.TrackedProp_Success ? text.ToString() : "未知";
+        return error == ETrackedPropertyError.TrackedProp_Success ? text.ToString() : null;
     }
 
-    static void Check(EVRInputError error, string action)
+    static void Check(EVRInputError error, string call)
     {
         if (error != EVRInputError.None)
-            throw new InvalidOperationException($"SteamVR {action}失敗：{error}");
+            throw new InvalidOperationException(Text.SteamVrCallFailed(call, error));
     }
 }
