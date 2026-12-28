@@ -10,4 +10,4 @@ foreach ($rid in 'win-x64', 'linux-x64') {
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
 
-Write-Host '完成：dist\win-x64\GripTriggerOSC.exe、dist\linux-x64\GripTriggerOSC'
+Write-Host 'Done: dist\win-x64\GripTriggerOSC.exe, dist\linux-x64\GripTriggerOSC'

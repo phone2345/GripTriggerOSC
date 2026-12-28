@@ -10,4 +10,4 @@ for rid in win-x64 linux-x64; do
 done
 
 chmod +x dist/linux-x64/GripTriggerOSC
-echo "完成：dist/win-x64/GripTriggerOSC.exe、dist/linux-x64/GripTriggerOSC"
+echo "Done: dist/win-x64/GripTriggerOSC.exe, dist/linux-x64/GripTriggerOSC"

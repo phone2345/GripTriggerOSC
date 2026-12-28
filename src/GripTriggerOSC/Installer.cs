@@ -29,7 +29,7 @@ static class Installer
         Directory.CreateDirectory(Folder);
 
         var assembly = Assembly.GetExecutingAssembly();
-        foreach (var name in assembly.GetManifestResourceNames())
+        foreach (var name in assembly.GetManifestResourceNames().Where(name => !name.StartsWith(Text.ResourceFolder)))
         {
             using var stream = assembly.GetManifestResourceStream(name)!;
             using var content = new MemoryStream();

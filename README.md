@@ -19,7 +19,7 @@ Download from [Releases](https://github.com/phone2345/GripTriggerOSC/releases/la
    - Linux: in a terminal, run `chmod +x GripTriggerOSC-linux-x64 && ./GripTriggerOSC-linux-x64`.
 3. When you see "Connected to SteamVR", press a trigger or grip. The window shows each press and release.
 
-Messages follow the system language: English, Traditional Chinese, Simplified Chinese, Japanese or Korean. Any other language shows English.
+Messages follow the system language: English, Traditional Chinese, Simplified Chinese, Japanese or Korean. Any other language shows English. The texts are in `src/GripTriggerOSC/languages`.
 
 The first run copies the program to a fixed folder, registers it with SteamVR and sets it to start with SteamVR. You can then delete the downloaded file.
 

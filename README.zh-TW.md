@@ -19,7 +19,7 @@
    - Linux：在終端機執行 `chmod +x GripTriggerOSC-linux-x64 && ./GripTriggerOSC-linux-x64`。
 3. 看到「已連上 SteamVR」後，按下扳機或抓握，視窗會顯示按下與放開。
 
-程式的訊息會跟著系統語言顯示，支援英文、繁體中文、簡體中文、日文與韓文，其他語言顯示英文。
+程式的訊息會跟著系統語言顯示，支援英文、繁體中文、簡體中文、日文與韓文，其他語言顯示英文。語系檔在 `src/GripTriggerOSC/languages`。
 
 第一次執行會把程式複製到固定資料夾，向 SteamVR 註冊，並設定隨 SteamVR 啟動。之後原本下載的檔案可以刪除。
 

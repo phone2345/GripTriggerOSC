@@ -33,6 +33,7 @@
   <ItemGroup>
     <EmbeddedResource Include="assets\*" LogicalName="%(Filename)%(Extension)" />
     <EmbeddedResource Include="..\..\THIRD-PARTY-NOTICES.txt" LogicalName="THIRD-PARTY-NOTICES.txt" />
+    <EmbeddedResource Include="languages\*.json" LogicalName="languages/%(Filename)%(Extension)" WithCulture="false" />
     <EmbeddedResource Include="openvr\win-x64\openvr_api.dll" LogicalName="openvr_api.dll" Condition="'$(TargetIsLinux)' != 'true'" />
     <EmbeddedResource Include="openvr\linux-x64\libopenvr_api.so" LogicalName="libopenvr_api.so" Condition="'$(TargetIsLinux)' == 'true'" />
   </ItemGroup>
