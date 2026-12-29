@@ -1,45 +1,111 @@
 using System.Diagnostics;
-using System.Runtime.InteropServices;
 using GripTriggerOSC;
 using Valve.VR;
 
-using var stop = new CancellationTokenSource();
-using var finished = new ManualResetEventSlim();
+// The launcher: installs and registers the reader, starts it if SteamVR is running, and exits.
 
-var mode = args.Length == 0 ? "" : args[0];
-bool background = mode == "--background";
-if (!background)
-    ConsoleWindow.Open();
-
-if (args.Length > 1 || mode is not ("" or "--background" or "--simulate" or "--uninstall"))
-{
-    Console.WriteLine(Text.Usage);
-    ConsoleWindow.PauseBeforeClose();
-    return 2;
-}
+ConsoleWindow.Open();
 
 int exitCode;
+bool keepOpen;
 try
 {
-    if (background)
-        Log.UseFile(Installer.LogFile);
-    exitCode = mode == "--uninstall" ? Uninstall() : Run();
+    (exitCode, keepOpen) = args switch
+    {
+        [] => Launch(),
+        ["--uninstall"] => (Uninstall(), true),
+        ["--extract", var folder] => (Extract(folder), false),
+        _ => (ShowUsage(), true),
+    };
 }
 catch (Exception e)
 {
-    // There is no window in the background, so an unlogged error would be completely invisible.
     bool expected = e is InvalidOperationException or IOException or UnauthorizedAccessException;
     Log.Write(Text.Error(expected ? e.Message : e));
-    exitCode = 1;
-}
-finally
-{
-    finished.Set();
+    (exitCode, keepOpen) = (1, true);
 }
 
-if (exitCode != 0 || mode == "--uninstall")
+if (keepOpen)
     ConsoleWindow.PauseBeforeClose();
 return exitCode;
+
+(int ExitCode, bool KeepOpen) Launch()
+{
+    if (SingleInstance.IsHeld())
+    {
+        Log.Write(Text.AlreadyRunning);
+        Log.Write(Text.HowToAdjust);
+        return (0, true);
+    }
+
+    Installer.Install();
+    SteamVr.UseInstalledLibrary();
+    if (!SteamVr.IsInstalled())
+    {
+        Log.Write(Text.SteamVrNotFound);
+        return (1, true);
+    }
+
+    bool registered = TryRegister();
+    if (!SteamVr.IsRunning())
+    {
+        Log.Write(Text.SteamVrNotRunning);
+        return (registered ? 0 : 1, true);
+    }
+
+    if (!StartReader())
+    {
+        Log.Write(Text.ReaderDidNotStart(InstalledFiles.Log));
+        return (1, true);
+    }
+
+    Log.Write(Text.StartedInBackground);
+    if (registered)
+        ConsoleWindow.LeaveTimeToRead();
+    return (registered ? 0 : 1, !registered);
+}
+
+// The reader also works without a registration, so a failure here must not keep it from starting.
+bool TryRegister()
+{
+    try
+    {
+        SteamVr.Connect(EVRApplicationType.VRApplication_Utility);
+        try
+        {
+            SteamVr.Register();
+        }
+        finally
+        {
+            OpenVR.Shutdown();
+        }
+        return true;
+    }
+    catch (InvalidOperationException e)
+    {
+        Log.Write(Text.NotRegistered(e.Message));
+        return false;
+    }
+}
+
+bool StartReader()
+{
+    // On Windows, starting through the shell keeps the reader from inheriting this window.
+    using var reader = Process.Start(new ProcessStartInfo(InstalledFiles.Reader)
+    {
+        UseShellExecute = OperatingSystem.IsWindows(),
+        WorkingDirectory = InstalledFiles.Folder,
+    })!;
+
+    var clock = Stopwatch.StartNew();
+    while (clock.Elapsed < TimeSpan.FromSeconds(15) && !reader.HasExited)
+    {
+        if (SingleInstance.IsHeld())
+            return true;
+        Thread.Sleep(200);
+    }
+    return false;
+}
 
 int Uninstall()
 {
@@ -49,143 +115,53 @@ int Uninstall()
         Log.Write(Text.OtherDidNotExit);
         return 1;
     }
-    return SteamVr.Uninstall();
-}
 
-int Run()
-{
-    using var instance = SingleInstance.TryAcquire();
-    if (instance is null)
+    if (!File.Exists(InstalledFiles.AppManifest) || !File.Exists(InstalledFiles.OpenVrLibrary))
     {
-        Log.Write(Text.AlreadyRunning);
-        Log.Write(Text.HowToAdjust);
-        return 1;
-    }
-
-    _ = instance.ListenForStopAsync(stop.Cancel);
-    using var interrupt = PosixSignalRegistration.Create(PosixSignal.SIGINT, OnSignal);
-    using var terminate = PosixSignalRegistration.Create(PosixSignal.SIGTERM, OnSignal);
-    using var hangUp = PosixSignalRegistration.Create(PosixSignal.SIGHUP, OnSignal);
-
-    return mode == "--simulate" ? RunSimulation() : RunWithSteamVr();
-}
-
-void OnSignal(PosixSignalContext context)
-{
-    context.Cancel = true;
-    stop.Cancel();
-    // When the window is closed, Windows ends the process as soon as this returns, so wait until the releases are sent.
-    if (context.Signal != PosixSignal.SIGINT)
-        finished.Wait(TimeSpan.FromSeconds(4));
-}
-
-int RunSimulation()
-{
-    Log.Write(Text.Simulating);
-    var clock = Stopwatch.StartNew();
-    SendUntilStopped(states =>
-    {
-        // Each button is held for 0.5 seconds and released for 0.5 seconds.
-        long step = clock.ElapsedMilliseconds / 500;
-        for (int i = 0; i < Buttons.Count; i++)
-            states[i] = step % 2 == 1 && step / 2 % Buttons.Count == i;
-        return true;
-    }, openBindingPage: null);
-    return 0;
-}
-
-int RunWithSteamVr()
-{
-    Installer.Install();
-    SteamVr.UseInstalledLibrary();
-    if (!SteamVr.IsInstalled())
-    {
-        Log.Write(Text.SteamVrNotFound);
-        return 1;
-    }
-
-    if (!WaitForSteamVr())
+        Log.Write(Text.NothingToUninstall(InstalledFiles.Folder));
         return 0;
-    try
-    {
-        SteamVr.Register();
-        var input = new ControllerInput();
-        Log.Write(background ? Text.Connected : $"{Text.Connected} {Text.Keys}");
-        SendUntilStopped(input.Poll, ControllerInput.OpenBindingPage);
     }
-    finally
+
+    SteamVr.UseInstalledLibrary();
+    if (SteamVr.IsInstalled())
     {
-        OpenVR.Shutdown();
+        try
+        {
+            SteamVr.Connect(EVRApplicationType.VRApplication_Utility);
+        }
+        catch (InvalidOperationException e)
+        {
+            Log.Write(e.Message);
+            Log.Write(Text.NotUninstalledYet);
+            return 1;
+        }
+
+        try
+        {
+            SteamVr.Unregister();
+        }
+        finally
+        {
+            OpenVR.Shutdown();
+        }
     }
+
+    File.Delete(InstalledFiles.AutoLaunchMarker);
+    Log.Write(Text.Uninstalled);
+    Log.Write(Text.MayDeleteFolder(InstalledFiles.Folder));
     return 0;
 }
 
-bool WaitForSteamVr()
+int Extract(string folder)
 {
-    bool waiting = false;
-    var lastError = EVRInitError.None;
-    while (!stop.IsCancellationRequested)
-    {
-        // Check that SteamVR is running first, so OpenVR does not write a log file on every retry.
-        if (SteamVr.IsRunning())
-        {
-            if (SteamVr.TryConnect(EVRApplicationType.VRApplication_Background, out var error))
-                return true;
-            if (error != lastError && error != EVRInitError.Init_NoServerForBackgroundApp)
-                Log.Write(Text.RetryingConnection(OpenVR.GetStringForHmdError(error)));
-            lastError = error;
-        }
-        else if (!waiting)
-        {
-            Log.Write(background ? Text.WaitingForSteamVr : $"{Text.WaitingForSteamVr} {Text.QuitKey}");
-            waiting = true;
-        }
-
-        for (int i = 0; i < 20 && !stop.IsCancellationRequested; i++)
-        {
-            if (!background && ConsoleWindow.ReadKey() == ConsoleKey.Q)
-                return false;
-            stop.Token.WaitHandle.WaitOne(100);
-        }
-    }
-    return false;
+    folder = Path.GetFullPath(folder);
+    Installer.WriteFiles(folder);
+    Log.Write(Text.Extracted(folder));
+    return 0;
 }
 
-void SendUntilStopped(Func<bool[], bool> poll, Action? openBindingPage)
+int ShowUsage()
 {
-    using var osc = new OscService(OscService.DefaultVrChat);
-    var states = new bool[Buttons.Count];
-    var previous = new bool[Buttons.Count];
-
-    while (!stop.IsCancellationRequested)
-    {
-        if (!poll(states))
-        {
-            Log.Write(Text.SteamVrClosed);
-            break;
-        }
-
-        if (!states.AsSpan().SequenceEqual(previous))
-        {
-            // Send before printing, because console output is slower.
-            osc.SetStates(states);
-            for (int i = 0; i < Buttons.Count && !background; i++)
-            {
-                if (states[i] != previous[i])
-                    Log.Write(Text.ButtonChanged(i, states[i]));
-            }
-            states.CopyTo(previous, 0);
-        }
-
-        if (!background)
-        {
-            var key = ConsoleWindow.ReadKey();
-            if (key == ConsoleKey.Q)
-                break;
-            if (key == ConsoleKey.B)
-                openBindingPage?.Invoke();
-        }
-
-        stop.Token.WaitHandle.WaitOne(5);
-    }
+    Console.WriteLine(Text.Usage);
+    return 2;
 }

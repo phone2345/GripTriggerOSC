@@ -3,7 +3,7 @@ using System.IO.Pipes;
 namespace GripTriggerOSC;
 
 /// <summary>
-/// Makes sure only one instance runs, and lets --uninstall ask the running one to exit cleanly.
+/// Makes sure only one reader runs, lets the launcher see it, and lets --uninstall ask it to exit cleanly.
 /// Uses a file lock instead of a named Mutex because a Mutex is per session on Linux; the lock is also released if the program crashes.
 /// </summary>
 sealed class SingleInstance : IDisposable
@@ -33,11 +33,22 @@ sealed class SingleInstance : IDisposable
         }
     }
 
+    /// <summary>Whether another process is running. This takes the lock for a moment, so the reader has to use WaitAndAcquire.</summary>
+    public static bool IsHeld()
+    {
+        using var instance = TryAcquire();
+        return instance is null;
+    }
+
+    public static SingleInstance? WaitAndAcquire(TimeSpan timeout) => Acquire(timeout, stopOther: false);
+
     /// <summary>Acquires the right to run, first asking any running instance to exit.</summary>
-    public static SingleInstance? StopOtherAndAcquire(TimeSpan timeout)
+    public static SingleInstance? StopOtherAndAcquire(TimeSpan timeout) => Acquire(timeout, stopOther: true);
+
+    static SingleInstance? Acquire(TimeSpan timeout, bool stopOther)
     {
         var deadline = DateTime.UtcNow + timeout;
-        bool requested = false;
+        bool requested = !stopOther;
         while (true)
         {
             if (TryAcquire() is { } instance)

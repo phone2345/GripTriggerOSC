@@ -4,7 +4,7 @@ using Valve.VR;
 
 namespace GripTriggerOSC;
 
-/// <summary>Reads the four buttons through IVRInput. SteamVr.Register must run first.</summary>
+/// <summary>Reads the four buttons through IVRInput. SteamVr.Identify must run first.</summary>
 sealed class ControllerInput
 {
     static readonly TimeSpan MissingInputDelay = TimeSpan.FromSeconds(10);
@@ -29,7 +29,7 @@ sealed class ControllerInput
     public ControllerInput()
     {
         var input = OpenVR.Input;
-        Check(input.SetActionManifestPath(Installer.ActionsFile), "SetActionManifestPath");
+        Check(input.SetActionManifestPath(InstalledFiles.ActionManifest), "SetActionManifestPath");
 
         ulong actionSet = 0;
         Check(input.GetActionSetHandle("/actions/main", ref actionSet), "GetActionSetHandle");

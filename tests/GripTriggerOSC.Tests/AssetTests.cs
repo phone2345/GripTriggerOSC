@@ -7,7 +7,7 @@ public class AssetTests
 {
     static JsonElement Load(string name)
     {
-        using var stream = typeof(Buttons).Assembly.GetManifestResourceStream(name);
+        using var stream = typeof(Installer).Assembly.GetManifestResourceStream(name);
         Assert.NotNull(stream);
         return JsonDocument.Parse(stream).RootElement;
     }
@@ -41,8 +41,8 @@ public class AssetTests
             Assert.All(texts.EnumerateObject(), p => Assert.NotEqual("", p.Value.GetString()));
         }
 
-        var strings = Load("griptriggerosc.vrmanifest").GetProperty("applications")[0].GetProperty("strings");
-        Assert.Equal(files.Select(f => f.Name.ToLowerInvariant()), strings.EnumerateObject().Select(p => p.Name));
+        Assert.All(Load("griptriggerosc.vrmanifest").GetProperty("applications").EnumerateArray(), app =>
+            Assert.Equal(files.Select(f => f.Name.ToLowerInvariant()), app.GetProperty("strings").EnumerateObject().Select(p => p.Name)));
         Assert.Contains("en_US", files.Select(f => f.Name));
     }
 
@@ -85,12 +85,16 @@ public class AssetTests
     [Fact]
     public void AppManifestHasRequiredFields()
     {
-        var app = Load("griptriggerosc.vrmanifest").GetProperty("applications")[0];
+        var apps = Load("griptriggerosc.vrmanifest").GetProperty("applications").EnumerateArray().ToArray();
 
-        Assert.Equal(SteamVr.AppKey, app.GetProperty("app_key").GetString());
-        Assert.Equal("GripTriggerOSC.exe", app.GetProperty("binary_path_windows").GetString());
-        Assert.Equal("GripTriggerOSC", app.GetProperty("binary_path_linux").GetString());
-        Assert.Equal("--background", app.GetProperty("arguments").GetString());
-        Assert.True(app.GetProperty("is_dashboard_overlay").GetBoolean());
+        Assert.Equal([SteamVr.AppKey, SteamVr.DebugAppKey], apps.Select(app => app.GetProperty("app_key").GetString()));
+        Assert.All(apps, app =>
+        {
+            Assert.Equal("GripTriggerOSC-Reader.exe", app.GetProperty("binary_path_windows").GetString());
+            Assert.Equal("GripTriggerOSC-Reader", app.GetProperty("binary_path_linux").GetString());
+            Assert.True(app.GetProperty("is_dashboard_overlay").GetBoolean());
+        });
+        Assert.False(apps[0].TryGetProperty("arguments", out _));
+        Assert.Equal("--debug-mode-switch", apps[1].GetProperty("arguments").GetString());
     }
 }

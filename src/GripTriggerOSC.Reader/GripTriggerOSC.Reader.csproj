@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <Import Project="..\Executable.props" />
+
+  <PropertyGroup>
+    <AssemblyName>GripTriggerOSC-Reader</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Makaretu.Dns.Multicast.New" Version="0.38.0" />
+    <ProjectReference Include="..\GripTriggerOSC.Common\GripTriggerOSC.Common.csproj" />
+    <InternalsVisibleTo Include="GripTriggerOSC.Tests" />
+  </ItemGroup>
+
+</Project>

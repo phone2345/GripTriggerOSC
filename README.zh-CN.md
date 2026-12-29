@@ -17,38 +17,48 @@
 2. 运行程序：
    - Windows：运行 `GripTriggerOSC-win-x64.exe`。文件没有数字签名，Windows 可能会显示 SmartScreen 警告。
    - Linux：在终端运行 `chmod +x GripTriggerOSC-linux-x64 && ./GripTriggerOSC-linux-x64`。
-3. 看到“已连接 SteamVR”后，按下扳机键或握持键，窗口会显示按下与松开。
+3. 窗口显示 GripTriggerOSC 已在后台运行后，会自动关闭。如果发生问题，窗口会保留并显示原因。
 
-程序的消息会跟随系统语言显示，支持英文、繁体中文、简体中文、日文与韩文，其他语言显示英文。语言文件位于 `src/GripTriggerOSC/languages`。
+程序的消息会跟随系统语言显示，支持英文、繁体中文、简体中文、日文与韩文，其他语言显示英文。语言文件位于 `src/GripTriggerOSC.Common/languages`。
 
-第一次运行会把程序复制到固定文件夹，向 SteamVR 注册，并设置为随 SteamVR 启动。之后可以删除下载的文件。
+下载的文件是启动器。它会把程序复制到固定文件夹、向 SteamVR 注册、设置为随 SteamVR 启动，再启动负责读取与发送按键的后台程序 `GripTriggerOSC-Reader`。之后可以删除下载的文件。
 
 | 平台 | 安装文件夹 |
 | --- | --- |
 | Windows | `%LOCALAPPDATA%\GripTriggerOSC` |
 | Linux | `~/.local/share/GripTriggerOSC` |
 
-之后启动 SteamVR 时，程序会在后台运行，不显示窗口，消息写入安装文件夹的 `log.txt`。SteamVR 关闭时程序也会退出。
+之后启动 SteamVR 时，后台程序会自动启动，不显示窗口，消息写入安装文件夹的 `log.txt`。SteamVR 关闭时程序也会退出。
 
 - 不想自动启动：在 SteamVR 设置的“选择启动时的叠加界面应用”中关闭 GripTriggerOSC。程序不会再把它改回来。
 - 更新版本：先关闭 SteamVR，再运行一次新版本。
-- 同时只能运行一份。后台版本运行时，再打开一份会显示提示并退出。
+- 后台程序已经在运行时，启动器只会提示已在运行。
 - Windows 防火墙可能会询问是否允许连接，因为 mDNS 需要接收 UDP 5353。程序只处理本机的服务。
+
+### 调试模式
+
+想看到每次按下与松开，请在 SteamVR 设置的“选择启动时的叠加界面应用”中开启“GripTriggerOSC 调试模式”。默认是关闭的。后台程序下次启动时会显示控制台窗口：
+
+- Windows：按 B 打开 SteamVR 绑定页面，按 Q 退出。关闭窗口也会结束程序。
+- Linux：用终端显示 `log.txt` 的内容，关闭它不会结束程序。
+
+调试模式只影响窗口。要随 SteamVR 启动，同一份列表中的 GripTriggerOSC 也必须开启。
 
 ### 运行选项
 
 | 选项 | 作用 |
 | --- | --- |
-| （无） | 显示按下与松开。按 B 打开 SteamVR 绑定页面，按 Q 退出 |
-| `--background` | 不显示窗口，SteamVR 自动启动时使用 |
-| `--simulate` | 无需 SteamVR，四个按键轮流按下，用于测试 OSC |
+| （无） | 向 SteamVR 注册并启动后台程序 |
+| `--extract <文件夹>` | 只把程序文件写入文件夹，不安装 |
 | `--uninstall` | 从 SteamVR 移除 |
+
+要在没有 SteamVR 时测试 OSC，请运行安装文件夹中的 `GripTriggerOSC-Reader --simulate`。它会打开窗口，让四个按键轮流按下。
 
 ## 调整力度
 
 临界值由 SteamVR 的绑定设置决定。
 
-1. 打开绑定页面：SteamVR 设置 → 控制器 → 管理控制器绑定，选择 GripTriggerOSC。正常运行时也可以直接按 B。
+1. 打开绑定页面：SteamVR 设置 → 控制器 → 管理控制器绑定，选择 GripTriggerOSC。在调试窗口中也可以直接按 B。
 2. 编辑当前的绑定，在扳机键或握持键的“按钮”模式中打开高级设置。
 3. 调整下面两个值并保存：
    - **点击激活临界值**（默认 0.5）：超过就算按下。数字越大，需要按得越用力。
@@ -126,7 +136,8 @@ SteamVR 中的名称会跟随 SteamVR 的语言显示，支持英文、繁体中
 端到端测试会启动模拟的 OSCQuery 接收端，配合 `--simulate` 检查实际数据包。运行前要先关闭其他 GripTriggerOSC：
 
 ```
-dotnet run --project tests/FakeReceiver -c Release -- dist/win-x64/GripTriggerOSC.exe
+dist/win-x64/GripTriggerOSC.exe --extract dist/files
+dotnet run --project tests/FakeReceiver -c Release -- dist/files/GripTriggerOSC-Reader.exe
 ```
 
 本项目采用 [MIT 许可证](LICENSE.txt)。第三方组件的许可证请见 [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt)。

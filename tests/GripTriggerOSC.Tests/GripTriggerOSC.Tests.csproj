@@ -16,6 +16,8 @@
   <ItemGroup>
     <Using Include="Xunit" />
     <ProjectReference Include="..\..\src\GripTriggerOSC\GripTriggerOSC.csproj" />
+    <ProjectReference Include="..\..\src\GripTriggerOSC.Common\GripTriggerOSC.Common.csproj" />
+    <ProjectReference Include="..\..\src\GripTriggerOSC.Reader\GripTriggerOSC.Reader.csproj" />
   </ItemGroup>
 
 </Project>

@@ -17,38 +17,48 @@ Download from [Releases](https://github.com/phone2345/GripTriggerOSC/releases/la
 2. Run the program:
    - Windows: run `GripTriggerOSC-win-x64.exe`. The file is not digitally signed, so Windows may show a SmartScreen warning.
    - Linux: in a terminal, run `chmod +x GripTriggerOSC-linux-x64 && ./GripTriggerOSC-linux-x64`.
-3. When you see "Connected to SteamVR", press a trigger or grip. The window shows each press and release.
+3. The window reports that GripTriggerOSC is running in the background, then closes by itself. If something goes wrong, it stays open and shows the reason.
 
-Messages follow the system language: English, Traditional Chinese, Simplified Chinese, Japanese or Korean. Any other language shows English. The texts are in `src/GripTriggerOSC/languages`.
+Messages follow the system language: English, Traditional Chinese, Simplified Chinese, Japanese or Korean. Any other language shows English. The texts are in `src/GripTriggerOSC.Common/languages`.
 
-The first run copies the program to a fixed folder, registers it with SteamVR and sets it to start with SteamVR. You can then delete the downloaded file.
+The downloaded file is a launcher. It copies the programs to a fixed folder, registers them with SteamVR, sets them to start with SteamVR, and starts the background program `GripTriggerOSC-Reader`, which reads and sends the buttons. You can then delete the downloaded file.
 
 | Platform | Install folder |
 | --- | --- |
 | Windows | `%LOCALAPPDATA%\GripTriggerOSC` |
 | Linux | `~/.local/share/GripTriggerOSC` |
 
-From then on it starts with SteamVR and runs in the background without a window, writing its messages to `log.txt` in the install folder. It exits when SteamVR closes.
+From then on the background program starts with SteamVR. It has no window and writes its messages to `log.txt` in the install folder. It exits when SteamVR closes.
 
 - To stop it from starting automatically, turn off GripTriggerOSC under "Choose Startup Overlay Apps" in the SteamVR settings. The program never turns it back on.
 - To update, close SteamVR and run the new version once.
-- Only one copy can run at a time. If it is already running in the background, a second copy shows a message and exits.
+- If the background program is already running, the launcher only tells you so.
 - Windows Firewall may ask for permission because mDNS has to receive UDP 5353. The program only handles services on the same computer.
+
+### Debug mode
+
+To see each press and release, turn on "GripTriggerOSC debug mode" under "Choose Startup Overlay Apps" in the SteamVR settings. It is off by default. The next time the background program starts, it shows a console window:
+
+- Windows: press B to open the SteamVR binding page, or Q to quit. Closing the window also ends the program.
+- Linux: a terminal shows the contents of `log.txt`. Closing it does not end the program.
+
+Debug mode only changes the window, so GripTriggerOSC itself must also be on in the same list to start with SteamVR.
 
 ### Command-line options
 
 | Option | Effect |
 | --- | --- |
-| (none) | Shows presses and releases. Press B to open the SteamVR binding page, or Q to quit |
-| `--background` | Shows no window. Used when SteamVR starts the program |
-| `--simulate` | Presses the four buttons in turn without SteamVR, for testing OSC |
+| (none) | Registers with SteamVR and starts the background program |
+| `--extract <folder>` | Only writes the program files to a folder, without installing |
 | `--uninstall` | Removes the program from SteamVR |
+
+To test OSC without SteamVR, run `GripTriggerOSC-Reader --simulate` from the install folder. It opens a window and presses the four buttons in turn.
 
 ## Adjusting how hard you have to press
 
 The thresholds are part of the SteamVR binding.
 
-1. Open the binding page: SteamVR Settings → Controllers → Manage Controller Bindings, then select GripTriggerOSC. In a normal run you can also press B.
+1. Open the binding page: SteamVR Settings → Controllers → Manage Controller Bindings, then select GripTriggerOSC. In the debug window you can also press B.
 2. Edit the current binding and open the advanced settings of the trigger's or grip's "Button" mode.
 3. Adjust these two values and save:
    - **Click Activation Threshold** (default 0.5): above this counts as pressed. A higher value means pressing harder.
@@ -126,7 +136,8 @@ The executables are written to `dist/win-x64` and `dist/linux-x64`. When a tag s
 The end-to-end test uses fake OSCQuery receivers and `--simulate` to check the actual packets. Close any other GripTriggerOSC first:
 
 ```
-dotnet run --project tests/FakeReceiver -c Release -- dist/win-x64/GripTriggerOSC.exe
+dist/win-x64/GripTriggerOSC.exe --extract dist/files
+dotnet run --project tests/FakeReceiver -c Release -- dist/files/GripTriggerOSC-Reader.exe
 ```
 
 This project uses the [MIT License](LICENSE.txt). For third-party components, see [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).

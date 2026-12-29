@@ -11,7 +11,7 @@ static class ConsoleWindow
     static bool _hasKeyboard;
 
     /// <summary>
-    /// The Windows build has no console of its own, so a normal run opens one here.
+    /// The Windows builds have no console of their own, so a program that needs one opens it here.
     /// Output that is already redirected (for example by tests) is left as it is.
     /// </summary>
     public static void Open()
@@ -43,6 +43,13 @@ static class ConsoleWindow
             return;
         Console.WriteLine(Text.PressAnyKey);
         Console.ReadKey(intercept: true);
+    }
+
+    /// <summary>Keeps a window that closes by itself open long enough to read the last message.</summary>
+    public static void LeaveTimeToRead()
+    {
+        if (_ownsWindow)
+            Thread.Sleep(3000);
     }
 
     public static ConsoleKey? ReadKey() =>

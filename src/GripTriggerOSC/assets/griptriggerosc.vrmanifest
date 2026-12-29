@@ -4,9 +4,8 @@
     {
       "app_key": "oscquery.griptriggerosc",
       "launch_type": "binary",
-      "binary_path_windows": "GripTriggerOSC.exe",
-      "binary_path_linux": "GripTriggerOSC",
-      "arguments": "--background",
+      "binary_path_windows": "GripTriggerOSC-Reader.exe",
+      "binary_path_linux": "GripTriggerOSC-Reader",
       "action_manifest_path": "actions.json",
       "is_dashboard_overlay": true,
       "strings": {
@@ -49,6 +48,56 @@
         "ru_ru": {
           "name": "GripTriggerOSC",
           "description": "Отправляет нажатия триггера и хвата через OSC"
+        }
+      }
+    },
+    {
+      "app_key": "oscquery.griptriggerosc.debug",
+      "launch_type": "binary",
+      "binary_path_windows": "GripTriggerOSC-Reader.exe",
+      "binary_path_linux": "GripTriggerOSC-Reader",
+      "arguments": "--debug-mode-switch",
+      "is_dashboard_overlay": true,
+      "strings": {
+        "en_us": {
+          "name": "GripTriggerOSC debug mode",
+          "description": "When on, GripTriggerOSC shows a console window the next time it starts"
+        },
+        "zh_tw": {
+          "name": "GripTriggerOSC 除錯模式",
+          "description": "開啟後，GripTriggerOSC 下次啟動時會顯示主控台視窗"
+        },
+        "zh_cn": {
+          "name": "GripTriggerOSC 调试模式",
+          "description": "开启后，GripTriggerOSC 下次启动时会显示控制台窗口"
+        },
+        "ja_jp": {
+          "name": "GripTriggerOSC デバッグモード",
+          "description": "オンにすると、GripTriggerOSC の次回起動時にコンソールウィンドウを表示します"
+        },
+        "ko_kr": {
+          "name": "GripTriggerOSC 디버그 모드",
+          "description": "켜면 GripTriggerOSC가 다음에 시작될 때 콘솔 창을 표시합니다"
+        },
+        "de_de": {
+          "name": "GripTriggerOSC Debugmodus",
+          "description": "Wenn aktiviert, zeigt GripTriggerOSC beim nächsten Start ein Konsolenfenster"
+        },
+        "fr_fr": {
+          "name": "GripTriggerOSC mode débogage",
+          "description": "Si activé, GripTriggerOSC affiche une console au prochain démarrage"
+        },
+        "es_es": {
+          "name": "GripTriggerOSC modo de depuración",
+          "description": "Si se activa, GripTriggerOSC muestra una consola la próxima vez que se inicie"
+        },
+        "pt_br": {
+          "name": "GripTriggerOSC modo de depuração",
+          "description": "Quando ativado, o GripTriggerOSC mostra um console na próxima inicialização"
+        },
+        "ru_ru": {
+          "name": "GripTriggerOSC: режим отладки",
+          "description": "Если включено, при следующем запуске GripTriggerOSC покажет окно консоли"
         }
       }
     }

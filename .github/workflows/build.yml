@@ -16,8 +16,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: windows-latest, rid: win-x64, exe: GripTriggerOSC.exe, asset: GripTriggerOSC-win-x64.exe }
-          - { os: ubuntu-latest, rid: linux-x64, exe: GripTriggerOSC, asset: GripTriggerOSC-linux-x64 }
+          - { os: windows-latest, rid: win-x64, exe: GripTriggerOSC.exe, reader: GripTriggerOSC-Reader.exe, asset: GripTriggerOSC-win-x64.exe }
+          - { os: ubuntu-latest, rid: linux-x64, exe: GripTriggerOSC, reader: GripTriggerOSC-Reader, asset: GripTriggerOSC-linux-x64 }
     name: ${{ matrix.rid }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
@@ -42,9 +42,11 @@ jobs:
           fi
           dotnet publish src/GripTriggerOSC -c Release -r ${{ matrix.rid }} -o dist "${options[@]}"
 
-      # Runs the published file itself, so a broken executable can never be released.
+      # Tests the reader inside the published file, so a broken executable can never be released.
       - name: End-to-end test
-        run: dotnet run --project tests/FakeReceiver -c Release -- dist/${{ matrix.exe }}
+        run: |
+          dist/${{ matrix.exe }} --extract files
+          dotnet run --project tests/FakeReceiver -c Release -- files/${{ matrix.reader }}
 
       # Checks that the published file picks the right language. Only Linux can choose it for a single command.
       - name: Language files
@@ -52,7 +54,7 @@ jobs:
         run: |
           for pair in en_US:en zh_TW:zh-TW zh_CN:zh-CN ja_JP:ja ko_KR:ko; do
             actual=$(LC_ALL="${pair%%:*}.UTF-8" dist/${{ matrix.exe }} --help || true)
-            expected=$(jq -r .Usage "src/GripTriggerOSC/languages/${pair##*:}.json")
+            expected=$(jq -r .Usage "src/GripTriggerOSC.Common/languages/${pair##*:}.json")
             [[ "$actual" == "$expected" ]] || { echo "Wrong text for $pair: $actual"; exit 1; }
           done
 

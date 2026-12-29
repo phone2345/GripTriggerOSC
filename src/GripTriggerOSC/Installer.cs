@@ -2,61 +2,54 @@ using System.Reflection;
 
 namespace GripTriggerOSC;
 
-/// <summary>Puts the program and its files in a fixed folder so SteamVR can find them later.</summary>
+/// <summary>Puts the programs and their files in a fixed folder so SteamVR can find them later.</summary>
 static class Installer
 {
-    // On Linux, LocalApplicationData is $XDG_DATA_HOME, which defaults to ~/.local/share.
-    public static readonly string Folder = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.DoNotVerify),
-        "GripTriggerOSC");
-
-    public static readonly string LogFile = Path.Combine(Folder, "log.txt");
-    public static readonly string ManifestFile = Path.Combine(Folder, "griptriggerosc.vrmanifest");
-    public static readonly string ActionsFile = Path.Combine(Folder, "actions.json");
-    public static readonly string OpenVrLibrary =
-        Path.Combine(Folder, OperatingSystem.IsWindows() ? "openvr_api.dll" : "libopenvr_api.so");
-
-    /// <summary>If this exists, auto-launch was already enabled once for the user and must not be changed again.</summary>
-    public static readonly string AutoLaunchMarker = Path.Combine(Folder, "autolaunch-configured");
-
-    static readonly string InstalledExe =
-        Path.Combine(Folder, OperatingSystem.IsWindows() ? "GripTriggerOSC.exe" : "GripTriggerOSC");
-
     /// <summary>Files with identical content are not rewritten, so this can run on every start and also handles updates.</summary>
     public static void Install()
     {
-        bool firstTime = !File.Exists(InstalledExe);
-        Directory.CreateDirectory(Folder);
+        bool firstTime = !File.Exists(InstalledFiles.Reader);
+        WriteFiles(InstalledFiles.Folder);
 
+        // Keep the launcher too, so --uninstall still works after the downloaded file is deleted.
+        var launcher = Environment.ProcessPath!;
+        if (!Path.GetFullPath(launcher).Equals(InstalledFiles.Launcher, OperatingSystem.IsWindows()
+                ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal))
+            WriteExecutable(InstalledFiles.Launcher, File.ReadAllBytes(launcher));
+
+        if (firstTime)
+            Log.Write(Text.Installed(InstalledFiles.Folder));
+    }
+
+    /// <summary>Writes every file except the launcher itself.</summary>
+    public static void WriteFiles(string folder)
+    {
+        // A development build does not contain the reader, and its launcher would not run if copied on its own.
         var assembly = Assembly.GetExecutingAssembly();
-        foreach (var name in assembly.GetManifestResourceNames().Where(name => !name.StartsWith(Text.ResourceFolder)))
+        var names = assembly.GetManifestResourceNames();
+        if (!names.Contains(InstalledFiles.ReaderName) || File.Exists(Path.Combine(AppContext.BaseDirectory, "GripTriggerOSC.dll")))
+            throw new InvalidOperationException(Text.DevelopmentBuild);
+
+        Directory.CreateDirectory(folder);
+        foreach (var name in names)
         {
             using var stream = assembly.GetManifestResourceStream(name)!;
             using var content = new MemoryStream();
             stream.CopyTo(content);
-            WriteIfChanged(Path.Combine(Folder, name), content.ToArray());
+            var path = Path.Combine(folder, name);
+            if (name == InstalledFiles.ReaderName)
+                WriteExecutable(path, content.ToArray());
+            else
+                WriteIfChanged(path, content.ToArray());
         }
-
-        InstallExecutable();
-        if (firstTime)
-            Log.Write(Text.Installed(Folder));
     }
 
-    static void InstallExecutable()
+    static void WriteExecutable(string path, byte[] content)
     {
-        var source = Environment.ProcessPath!;
-        if (Path.GetFullPath(source).Equals(InstalledExe, OperatingSystem.IsWindows()
-                ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal))
-            return;
-
-        // A development build needs the DLLs next to it and would not run if copied on its own.
-        if (File.Exists(Path.Combine(AppContext.BaseDirectory, "GripTriggerOSC.dll")))
-            throw new InvalidOperationException(Text.DevelopmentBuild);
-
-        WriteIfChanged(InstalledExe, File.ReadAllBytes(source));
+        WriteIfChanged(path, content);
         if (!OperatingSystem.IsWindows())
         {
-            File.SetUnixFileMode(InstalledExe, File.GetUnixFileMode(InstalledExe) |
+            File.SetUnixFileMode(path, File.GetUnixFileMode(path) |
                 UnixFileMode.UserExecute | UnixFileMode.GroupExecute | UnixFileMode.OtherExecute);
         }
     }

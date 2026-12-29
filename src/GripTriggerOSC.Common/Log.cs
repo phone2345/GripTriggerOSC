@@ -1,11 +1,14 @@
 namespace GripTriggerOSC;
 
-/// <summary>Writes to the console in a normal run and to a file when running in the background.</summary>
+/// <summary>Writes to the console, or to a file once UseFile was called, or to both.</summary>
 static class Log
 {
     const long MaxFileSize = 1024 * 1024;
     static readonly object Lock = new();
     static StreamWriter? _file;
+
+    /// <summary>Also writes to the console although a file is used.</summary>
+    public static bool ShowInConsole { get; set; }
 
     public static void UseFile(string path)
     {
@@ -20,7 +23,7 @@ static class Log
         {
             if (_file is not null)
                 _file.WriteLine($"{DateTime.Now:yyyy-MM-dd HH:mm:ss} {message}");
-            else
+            if (_file is null || ShowInConsole)
                 Console.WriteLine($"{DateTime.Now:HH:mm:ss} {message}");
         }
     }

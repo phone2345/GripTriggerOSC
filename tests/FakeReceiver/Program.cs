@@ -7,14 +7,14 @@ using System.Text;
 using System.Text.Json;
 using Makaretu.Dns;
 
-// End-to-end test: starts GripTriggerOSC --simulate and checks its real behavior with fake OSCQuery programs.
-// Usage: FakeReceiver <path to the GripTriggerOSC executable>
+// End-to-end test: starts GripTriggerOSC-Reader --simulate and checks its real behavior with fake OSCQuery programs.
+// Usage: FakeReceiver <path to the GripTriggerOSC-Reader executable>
 // This test does not connect to SteamVR and does not install anything.
 
 Console.OutputEncoding = new UTF8Encoding(false);
 if (args.Length != 1 || !File.Exists(args[0]))
 {
-    Console.WriteLine("Usage: FakeReceiver <path to the GripTriggerOSC executable>");
+    Console.WriteLine("Usage: FakeReceiver <path to the GripTriggerOSC-Reader executable>");
     return 2;
 }
 
@@ -68,6 +68,8 @@ try
     await Task.WhenAll(CheckAvatarChange(), CheckOffline());
 
     Section("Single instance and exit");
+    using (var debugSwitch = Process.Start(exe, "--debug-mode-switch"))
+        Check("The debug mode switch exits at once", debugSwitch.WaitForExit(10000) && debugSwitch.ExitCode == 0);
     using (var second = Process.Start(new ProcessStartInfo(exe, "--simulate") { RedirectStandardOutput = true })!)
     {
         bool exited = second.WaitForExit(10000);

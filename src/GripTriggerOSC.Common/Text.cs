@@ -21,6 +21,8 @@ static class Text
 
     // Starting and stopping
     public static string AlreadyRunning => Get();
+    public static string StartedInBackground => Get();
+    public static string ReaderDidNotStart(string logFile) => Format(nameof(ReaderDidNotStart), logFile);
     public static string HowToAdjust => Get();
     public static string OtherDidNotExit => Get();
     public static string CannotReceiveStop(string details) => Format(nameof(CannotReceiveStop), details);
@@ -28,6 +30,7 @@ static class Text
 
     // Installation
     public static string Installed(string folder) => Format(nameof(Installed), folder);
+    public static string Extracted(string folder) => Format(nameof(Extracted), folder);
     public static string DevelopmentBuild => Get();
     public static string NothingToUninstall(string folder) => Format(nameof(NothingToUninstall), folder);
     public static string NotUninstalledYet => Get();
@@ -37,15 +40,18 @@ static class Text
     // SteamVR
     public static string SteamVrNotFound => Get();
     public static string SteamVrTooOld => Get();
-    public static string WaitingForSteamVr => Get();
+    public static string SteamVrNotRunning => Get();
     public static string Connected => Get();
     public static string Keys => Get();
-    public static string QuitKey => Get();
+    public static string DebugMode => Get();
+    public static string CannotOpenWindow => Get();
     public static string RetryingConnection(string details) => Format(nameof(RetryingConnection), details);
     public static string CannotConnect(string details) => Format(nameof(CannotConnect), details);
     public static string SteamVrClosed => Get();
     public static string Registered => Get();
     public static string AutoLaunchEnabled => Get();
+    public static string AutoLaunchOff => Get();
+    public static string NotRegistered(string details) => Format(nameof(NotRegistered), details);
 
     /// <summary>The call is the OpenVR function name, which is the same in every language.</summary>
     public static string SteamVrCallFailed(string call, object error) => Format(nameof(SteamVrCallFailed), call, error);
@@ -72,7 +78,9 @@ static class Text
     static Dictionary<string, string> Load(string language)
     {
         using var stream = typeof(Text).Assembly.GetManifestResourceStream($"{ResourceFolder}{language}.json")!;
-        return JsonSerializer.Deserialize<Dictionary<string, string>>(stream)!;
+        // Not JsonSerializer, because it needs reflection, which is turned off in the trimmed launcher.
+        using var json = JsonDocument.Parse(stream);
+        return json.RootElement.EnumerateObject().ToDictionary(text => text.Name, text => text.Value.GetString()!);
     }
 
     // CultureInfo cannot be used, because it is always invariant when InvariantGlobalization is on.
